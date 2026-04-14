@@ -1,0 +1,1167 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>手把手领养第一只龙虾 | OpenClaw</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700;900&display=swap');
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+      background: #0f1117;
+      color: #e2e8f0;
+      padding-bottom: 70px; /* space for bottom nav */
+      overscroll-behavior-y: contain;
+    }
+
+    /* ===== TOP PROGRESS BAR ===== */
+    .top-progress {
+      position: fixed; top: 0; left: 0; right: 0; height: 3px;
+      background: #1e2235; z-index: 999;
+    }
+    .top-progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #ff6b35, #f59e0b);
+      transition: width 0.3s; width: 0%;
+    }
+
+    /* ===== TOP HEADER ===== */
+    .top-header {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(15,17,23,0.96);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid #1e2235;
+      padding: 10px 16px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .top-header-left { display: flex; align-items: center; gap: 8px; }
+    .top-header-title { font-size: 15px; font-weight: 700; color: #f1f5f9; }
+    .top-header-step { font-size: 12px; color: #ff6b35; font-weight: 500; }
+    .progress-badge {
+      background: #1e2235; border-radius: 20px;
+      padding: 4px 10px; font-size: 12px; color: #10b981; font-weight: 600;
+    }
+
+    /* ===== BOTTOM NAV ===== */
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 200;
+      background: rgba(13,15,21,0.97);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-top: 1px solid #1e2235;
+      display: flex; align-items: stretch;
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+    .nav-item {
+      flex: 1; display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      padding: 8px 4px; cursor: pointer;
+      color: #64748b; font-size: 10px; gap: 3px;
+      transition: color 0.2s; border: none; background: none;
+      -webkit-appearance: none;
+    }
+    .nav-item.active { color: #ff6b35; }
+    .nav-item.completed { color: #10b981; }
+    .nav-icon { font-size: 18px; line-height: 1; }
+    .nav-label { font-size: 10px; white-space: nowrap; }
+    .nav-dot {
+      width: 5px; height: 5px; border-radius: 50%;
+      background: #ff6b35; margin-top: 2px;
+      display: none;
+    }
+    .nav-item.active .nav-dot { display: block; }
+
+    /* ===== HERO ===== */
+    .hero {
+      background: linear-gradient(160deg, #0f1117 0%, #1a0a2e 50%, #0d1f3c 100%);
+      padding: 28px 20px 24px;
+      position: relative; overflow: hidden;
+    }
+    .hero::before {
+      content: ''; position: absolute; top: -30%; right: -20%;
+      width: 300px; height: 300px;
+      background: radial-gradient(circle, rgba(255,107,53,0.15) 0%, transparent 70%);
+      border-radius: 50%;
+    }
+    .hero-lobster { font-size: 56px; line-height: 1; margin-bottom: 12px; display: block; }
+    .hero-title {
+      font-size: 28px; font-weight: 900; color: #f1f5f9; line-height: 1.2; margin-bottom: 6px;
+    }
+    .hero-title span {
+      background: linear-gradient(135deg, #ff6b35, #f59e0b);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .hero-subtitle { font-size: 13px; color: #64748b; margin-bottom: 4px; }
+    .hero-org { font-size: 12px; color: #6366f1; font-weight: 600; }
+    .hero-desc {
+      font-size: 14px; color: #94a3b8; line-height: 1.7;
+      margin: 16px 0; position: relative; z-index: 1;
+    }
+    .hero-desc strong { color: #e2e8f0; }
+
+    /* ===== STATS GRID ===== */
+    .stats-grid {
+      display: grid; grid-template-columns: repeat(2, 1fr);
+      gap: 10px; margin: 16px 0;
+    }
+    .stat-card {
+      background: #13151f; border: 1px solid #1e2235;
+      border-radius: 14px; padding: 16px; text-align: center;
+    }
+    .stat-num {
+      font-size: 30px; font-weight: 900;
+      background: linear-gradient(135deg, #ff6b35, #f59e0b);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .stat-label { font-size: 12px; color: #64748b; margin-top: 2px; }
+
+    /* ===== FLOW STEPS ===== */
+    .flow-card {
+      background: #13151f; border: 1px solid #1e2235;
+      border-radius: 16px; padding: 20px; margin: 12px 0;
+    }
+    .flow-card-title { font-size: 14px; font-weight: 700; color: #f1f5f9; margin-bottom: 16px; }
+    .flow-steps {
+      display: flex; flex-direction: column; gap: 0;
+    }
+    .flow-step-item {
+      display: flex; align-items: center; gap: 12px; padding: 10px 0;
+      border-bottom: 1px solid #1e2235;
+    }
+    .flow-step-item:last-child { border-bottom: none; }
+    .flow-step-icon {
+      width: 44px; height: 44px; border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px; flex-shrink: 0;
+    }
+    .flow-step-info { flex: 1; }
+    .flow-step-name { font-size: 14px; font-weight: 600; color: #f1f5f9; }
+    .flow-step-time { font-size: 11px; color: #64748b; margin-top: 2px; }
+    .flow-arrow { color: #ff6b35; font-size: 12px; flex-shrink: 0; }
+
+    /* ===== OVERALL PROGRESS ===== */
+    .overall-progress {
+      background: #13151f; border: 1px solid #1e2235;
+      border-radius: 14px; padding: 16px; margin: 12px 20px;
+    }
+    .overall-progress-header {
+      display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;
+    }
+    .overall-progress-label { font-size: 13px; font-weight: 600; color: #f1f5f9; }
+    .overall-progress-count { font-size: 13px; color: #ff6b35; font-weight: 600; }
+    .overall-progress-bar {
+      height: 6px; background: #1e2235; border-radius: 3px; overflow: hidden;
+    }
+    .overall-progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #ff6b35, #f59e0b, #10b981);
+      border-radius: 3px; transition: width 0.5s; width: 0%;
+    }
+    .overall-progress-hint { font-size: 11px; color: #64748b; margin-top: 6px; }
+
+    /* ===== SECTION ===== */
+    .section { padding: 24px 20px; border-bottom: 1px solid #1e2235; scroll-margin-top: 56px; }
+
+    /* ===== STEP HEADER ===== */
+    .step-header { display: flex; align-items: center; gap: 14px; margin-bottom: 20px; }
+    .step-badge {
+      width: 48px; height: 48px; border-radius: 14px;
+      background: linear-gradient(135deg, #ff6b35, #f59e0b);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 22px; font-weight: 900; color: white; flex-shrink: 0;
+      box-shadow: 0 6px 18px rgba(255,107,53,0.3);
+    }
+    .step-title { font-size: 20px; font-weight: 700; color: #f1f5f9; line-height: 1.2; }
+    .step-subtitle { font-size: 12px; color: #64748b; margin-top: 3px; }
+
+    /* ===== PROSE ===== */
+    .prose { font-size: 14px; color: #94a3b8; line-height: 1.8; margin-bottom: 16px; }
+    .prose strong { color: #e2e8f0; }
+
+    /* ===== IMAGE CARD ===== */
+    .img-card {
+      background: #13151f; border: 1px solid #1e2235;
+      border-radius: 14px; overflow: hidden; margin: 16px 0;
+      transition: border-color 0.2s;
+    }
+    .img-card:active { border-color: #ff6b35; }
+    .img-card img { width: 100%; display: block; cursor: zoom-in; }
+    .img-caption {
+      padding: 10px 14px; font-size: 12px; color: #64748b;
+      border-top: 1px solid #1e2235;
+      display: flex; align-items: center; gap: 6px;
+    }
+    .img-caption::before { content: '📸'; }
+
+    /* ===== ALERT BOXES ===== */
+    .alert { border-radius: 0 12px 12px 0; padding: 14px 16px; margin: 14px 0; }
+    .alert-tip { background: rgba(99,102,241,0.1); border-left: 4px solid #6366f1; }
+    .alert-warn { background: rgba(245,158,11,0.1); border-left: 4px solid #f59e0b; }
+    .alert-success { background: rgba(16,185,129,0.1); border-left: 4px solid #10b981; }
+    .alert-danger { background: rgba(239,68,68,0.1); border-left: 4px solid #ef4444; }
+    .alert-label { font-size: 12px; font-weight: 700; margin-bottom: 5px; text-transform: uppercase; letter-spacing: 0.04em; }
+    .alert-tip .alert-label { color: #818cf8; }
+    .alert-warn .alert-label { color: #fbbf24; }
+    .alert-success .alert-label { color: #34d399; }
+    .alert-danger .alert-label { color: #f87171; }
+    .alert-body { font-size: 13px; line-height: 1.7; }
+    .alert-tip .alert-body { color: #c7d2fe; }
+    .alert-warn .alert-body { color: #fde68a; }
+    .alert-success .alert-body { color: #a7f3d0; }
+    .alert-danger .alert-body { color: #fca5a5; }
+
+    /* ===== CHOICE CARDS ===== */
+    .choice-grid { display: flex; flex-direction: column; gap: 12px; margin: 14px 0; }
+    .choice-card {
+      background: #13151f; border: 2px solid #1e2235;
+      border-radius: 14px; padding: 18px; transition: border-color 0.2s; cursor: pointer;
+    }
+    .choice-card:active { border-color: #ff6b35; }
+    .choice-card.selected { border-color: #10b981; background: rgba(16,185,129,0.05); }
+    .choice-tag {
+      display: inline-block; padding: 3px 10px; border-radius: 20px;
+      font-size: 11px; font-weight: 600; margin-bottom: 10px;
+    }
+    .tag-green { background: rgba(16,185,129,0.2); color: #34d399; }
+    .tag-blue { background: rgba(99,102,241,0.2); color: #818cf8; }
+
+    /* ===== MODEL TAGS ===== */
+    .model-tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0; }
+    .model-tag {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 5px 12px; background: #1e2235; border: 1px solid #2d3748;
+      border-radius: 20px; font-size: 12px; color: #94a3b8;
+    }
+    .model-tag .dot { width: 5px; height: 5px; border-radius: 50%; background: #10b981; flex-shrink: 0; }
+
+    /* ===== PERSONALITY CARDS ===== */
+    .personality-grid { display: flex; flex-direction: column; gap: 10px; margin: 14px 0; }
+    .personality-card {
+      background: #13151f; border: 1px solid #1e2235;
+      border-radius: 14px; padding: 16px;
+      display: flex; align-items: flex-start; gap: 14px;
+    }
+    .personality-icon { font-size: 28px; flex-shrink: 0; }
+    .personality-title { font-size: 15px; font-weight: 700; color: #f1f5f9; margin-bottom: 4px; }
+    .personality-desc { font-size: 12px; color: #64748b; line-height: 1.6; }
+
+    /* ===== SUB STEPS ===== */
+    .sub-step { display: flex; gap: 12px; margin: 16px 0; }
+    .sub-step-num {
+      width: 28px; height: 28px; border-radius: 50%;
+      background: #ff6b35; color: white;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 12px; font-weight: 700; flex-shrink: 0; margin-top: 2px;
+    }
+    .sub-step-content { flex: 1; }
+    .sub-step-title { font-size: 14px; font-weight: 600; color: #f1f5f9; margin-bottom: 6px; }
+    .sub-step-text { font-size: 13px; color: #94a3b8; line-height: 1.7; }
+
+    /* ===== CHECKLIST ===== */
+    .checklist-section { margin-top: 20px; }
+    .checklist-label { font-size: 13px; font-weight: 600; color: #f1f5f9; margin-bottom: 10px; }
+    .checklist-item {
+      display: flex; align-items: flex-start; gap: 12px;
+      padding: 14px 16px; background: #13151f;
+      border: 1px solid #1e2235; border-radius: 12px;
+      margin-bottom: 8px; cursor: pointer;
+      transition: border-color 0.2s, background 0.2s;
+      -webkit-user-select: none; user-select: none;
+    }
+    .checklist-item:active { border-color: #ff6b35; }
+    .checklist-item.checked { border-color: #10b981; background: rgba(16,185,129,0.05); }
+    .check-box {
+      width: 22px; height: 22px; border-radius: 6px;
+      border: 2px solid #334155; display: flex; align-items: center;
+      justify-content: center; flex-shrink: 0; margin-top: 1px; transition: all 0.2s;
+    }
+    .checklist-item.checked .check-box { background: #10b981; border-color: #10b981; }
+    .check-icon { display: none; color: white; font-size: 13px; font-weight: 700; }
+    .checklist-item.checked .check-icon { display: block; }
+    .checklist-text { font-size: 13px; color: #cbd5e1; line-height: 1.6; }
+    .checklist-item.checked .checklist-text { color: #64748b; text-decoration: line-through; }
+
+    /* ===== SECTION DIVIDER ===== */
+    .section-divider {
+      height: 1px;
+      background: linear-gradient(90deg, transparent, #ff6b35, transparent);
+      margin: 28px 0;
+    }
+
+    /* ===== COMPLETION ===== */
+    .completion {
+      background: linear-gradient(160deg, #0a1628 0%, #0d2a1a 50%, #1a0a2e 100%);
+      padding: 40px 20px; text-align: center;
+    }
+    .confetti-text { font-size: 56px; animation: bounce 1s infinite; display: block; margin-bottom: 12px; }
+    @keyframes bounce { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-8px)} }
+    .completion-title { font-size: 28px; font-weight: 900; color: #f1f5f9; margin-bottom: 10px; }
+    .completion-desc { font-size: 14px; color: #94a3b8; line-height: 1.8; margin-bottom: 28px; }
+    .completion-cta {
+      background: rgba(255,107,53,0.1); border: 2px solid rgba(255,107,53,0.3);
+      border-radius: 18px; padding: 24px; margin-bottom: 28px;
+    }
+    .completion-cta-title { font-size: 17px; font-weight: 700; color: #ff6b35; margin-bottom: 12px; }
+    .completion-cta-text { font-size: 13px; color: #94a3b8; line-height: 1.8; }
+
+    /* ===== FAQ ===== */
+    .faq-item {
+      background: #13151f; border: 1px solid #1e2235;
+      border-radius: 12px; margin-bottom: 8px; overflow: hidden;
+    }
+    .faq-question {
+      padding: 16px 18px; cursor: pointer;
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 14px; color: #e2e8f0; font-weight: 500; gap: 10px;
+      -webkit-user-select: none; user-select: none;
+    }
+    .faq-question-text { flex: 1; line-height: 1.5; }
+    .faq-arrow { transition: transform 0.3s; color: #ff6b35; font-size: 16px; flex-shrink: 0; }
+    .faq-item.open .faq-arrow { transform: rotate(180deg); }
+    .faq-answer { max-height: 0; overflow: hidden; transition: max-height 0.35s ease; }
+    .faq-item.open .faq-answer { max-height: 400px; }
+    .faq-answer-inner { padding: 0 18px 16px; font-size: 13px; color: #94a3b8; line-height: 1.8; }
+
+    /* ===== LIGHTBOX ===== */
+    .lightbox {
+      display: none; position: fixed; inset: 0;
+      background: rgba(0,0,0,0.94); z-index: 1000;
+      align-items: center; justify-content: center;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox-inner {
+      position: relative; max-width: 95vw; max-height: 90vh;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .lightbox img {
+      max-width: 95vw; max-height: 85vh;
+      border-radius: 10px; object-fit: contain;
+    }
+    .lightbox-close {
+      position: fixed; top: 16px; right: 20px;
+      font-size: 32px; color: #fff; cursor: pointer; opacity: 0.8; z-index: 1001;
+    }
+
+    /* ===== FOOTER ===== */
+    footer {
+      background: #0a0c14; border-top: 1px solid #1e2235;
+      padding: 32px 20px; text-align: center;
+    }
+    .footer-lobster { font-size: 28px; margin-bottom: 10px; }
+    .footer-title { font-size: 15px; font-weight: 600; color: #f1f5f9; margin-bottom: 6px; }
+    .footer-sub { font-size: 12px; color: #64748b; margin-bottom: 4px; }
+    .footer-org { font-size: 12px; color: #6366f1; font-weight: 600; margin-bottom: 20px; }
+    .footer-links { display: flex; flex-direction: column; gap: 10px; align-items: center; }
+    .footer-link { font-size: 13px; color: #ff6b35; text-decoration: none; }
+
+    /* ===== CHART CARD ===== */
+    .chart-card {
+      background: #13151f; border: 1px solid #1e2235;
+      border-radius: 16px; padding: 20px; margin: 12px 0;
+    }
+    .chart-title { font-size: 14px; font-weight: 700; color: #f1f5f9; margin-bottom: 16px; }
+
+    /* ===== MODELS BOX ===== */
+    .models-box {
+      background: #13151f; border: 1px solid #1e2235;
+      border-radius: 14px; padding: 18px; margin: 14px 0;
+    }
+    .models-box-title { font-size: 13px; font-weight: 600; color: #f1f5f9; margin-bottom: 12px; }
+
+    /* ===== HIGHLIGHT ===== */
+    .highlight { color: #ff6b35; font-weight: 600; }
+    .highlight-green { color: #10b981; font-weight: 600; }
+  </style>
+</head>
+<body>
+
+<!-- Top progress bar -->
+<div class="top-progress"><div class="top-progress-fill" id="progressFill"></div></div>
+
+<!-- Lightbox -->
+<div class="lightbox" id="lightbox" onclick="closeLightbox()">
+  <span class="lightbox-close">✕</span>
+  <div class="lightbox-inner">
+    <img id="lightboxImg" src="" alt="" />
+  </div>
+</div>
+
+<!-- Top Header -->
+<div class="top-header">
+  <div class="top-header-left">
+    <span style="font-size:22px;">🦞</span>
+    <div>
+      <div class="top-header-title">领养小龙虾</div>
+      <div class="top-header-step" id="currentStepLabel">总览</div>
+    </div>
+  </div>
+  <div class="progress-badge" id="progressBadge">0 / 18</div>
+</div>
+
+<!-- Main Content -->
+<div id="mainContent">
+
+  <!-- ===== OVERVIEW ===== -->
+  <section class="section" id="overview" style="padding-top:20px;">
+    <div class="hero" style="border-radius:16px;margin-bottom:0;">
+      <span class="hero-lobster">🦞</span>
+      <h1 class="hero-title">手把手教你<br><span>领养第一只龙虾</span></h1>
+      <p class="hero-subtitle">OpenClaw × 阿里云 × 百炼 Coding Plan × 钉钉生态</p>
+      <p class="hero-org">浙江工商大学 信电人工智能学院 · OpenClaw 项目组</p>
+      <p class="hero-desc">
+        阿里云平台提供了强大的轻量级服务器部署能力，让用户可以极速搭建专属的 AI 网关。通过部署
+        <strong>OpenClaw（小龙虾）</strong>，您可以将百炼平台的大模型能力无缝对接到钉钉等企业办公软件中。
+        <strong>无需编写任何代码</strong>，只需在可视化面板上进行简单配置，即可完成从服务器到钉钉机器人的全流程部署。
+      </p>
+    </div>
+
+    <div class="stats-grid" style="margin:16px 0 0;">
+      <div class="stat-card">
+        <div class="stat-num">4</div>
+        <div class="stat-label">核心步骤</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num">17</div>
+        <div class="stat-label">操作截图</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num">30<span style="font-size:16px;">分钟</span></div>
+        <div class="stat-label">完成全流程</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num">0</div>
+        <div class="stat-label">代码编写</div>
+      </div>
+    </div>
+
+    <div class="flow-card" style="margin-top:16px;">
+      <div class="flow-card-title">📋 整体流程一览</div>
+      <div class="flow-steps">
+        <div class="flow-step-item">
+          <div class="flow-step-icon" style="background:linear-gradient(135deg,#ff6b35,#f59e0b);">🖥️</div>
+          <div class="flow-step-info">
+            <div class="flow-step-name">进入服务器</div>
+            <div class="flow-step-time">~3 分钟</div>
+          </div>
+          <div class="flow-arrow">›</div>
+        </div>
+        <div class="flow-step-item">
+          <div class="flow-step-icon" style="background:linear-gradient(135deg,#6366f1,#8b5cf6);">⚡</div>
+          <div class="flow-step-info">
+            <div class="flow-step-name">初始化服务</div>
+            <div class="flow-step-time">~5 分钟</div>
+          </div>
+          <div class="flow-arrow">›</div>
+        </div>
+        <div class="flow-step-item">
+          <div class="flow-step-icon" style="background:linear-gradient(135deg,#10b981,#059669);">🧠</div>
+          <div class="flow-step-info">
+            <div class="flow-step-name">模型与个性化</div>
+            <div class="flow-step-time">~5 分钟</div>
+          </div>
+          <div class="flow-arrow">›</div>
+        </div>
+        <div class="flow-step-item">
+          <div class="flow-step-icon" style="background:linear-gradient(135deg,#0ea5e9,#0284c7);">📱</div>
+          <div class="flow-step-info">
+            <div class="flow-step-name">接入钉钉</div>
+            <div class="flow-step-time">~15 分钟</div>
+          </div>
+          <div class="flow-arrow">›</div>
+        </div>
+        <div class="flow-step-item" style="border-bottom:none;">
+          <div class="flow-step-icon" style="background:linear-gradient(135deg,#f59e0b,#d97706);">🦞</div>
+          <div class="flow-step-info">
+            <div class="flow-step-name">龙虾上线！</div>
+            <div class="flow-step-time" style="color:#10b981;font-weight:600;">完成</div>
+          </div>
+          <div class="flow-arrow" style="color:#10b981;">✓</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="chart-card">
+      <div class="chart-title">📊 各步骤预计耗时分配</div>
+      <canvas id="timeChart" height="140"></canvas>
+    </div>
+  </section>
+
+  <!-- Overall progress -->
+  <div class="overall-progress">
+    <div class="overall-progress-header">
+      <span class="overall-progress-label">📝 操作进度追踪</span>
+      <span class="overall-progress-count" id="progressText">0 / 18 项已完成</span>
+    </div>
+    <div class="overall-progress-bar">
+      <div class="overall-progress-fill" id="overallProgressFill"></div>
+    </div>
+    <div class="overall-progress-hint">勾选每个操作步骤，实时追踪您的配置进度</div>
+  </div>
+
+  <!-- ===== STEP 1 ===== -->
+  <section class="section" id="step1">
+    <div class="step-header">
+      <div class="step-badge">1</div>
+      <div>
+        <div class="step-title">购买并进入轻量级服务器</div>
+        <div class="step-subtitle">找到您的 OpenClaw 实例，进入配置总面板 · 预计 3 分钟</div>
+      </div>
+    </div>
+
+    <p class="prose">打开阿里云官网（<strong>aliyun.com</strong>），在页面右上角找到并点击<strong>控制台</strong>按钮，进入阿里云管理后台。</p>
+
+    <div class="img-card">
+      <img src="images/图一_阿里云首页控制台入口.webp" alt="图1 阿里云首页控制台入口" onclick="openLightbox(this.src)" />
+      <div class="img-caption">图 1 &nbsp;阿里云首页，右上角控制台入口</div>
+    </div>
+
+    <p class="prose">进入控制台后，在左侧菜单或搜索框中找到<strong>轻量应用服务器</strong>，进入实例列表。找到名为 OpenClaw 的实例卡片，点击右上角橙色的<strong>管理 OpenClaw</strong> 按钮。</p>
+
+    <div class="img-card">
+      <img src="images/图二_轻量服务器实例列表.png" alt="图2 轻量服务器实例列表" onclick="openLightbox(this.src)" />
+      <div class="img-caption">图 2 &nbsp;轻量应用服务器实例列表</div>
+    </div>
+
+    <div class="img-card">
+      <img src="images/图三_OpenClaw配置总页面.webp" alt="图3 OpenClaw配置总页面" onclick="openLightbox(this.src)" />
+      <div class="img-caption">图 3 &nbsp;OpenClaw 配置总页面</div>
+    </div>
+
+    <div class="alert alert-tip">
+      <div class="alert-label">💡 小提示</div>
+      <div class="alert-body">页面顶部的 <strong>OpenClaw 使用步骤</strong> 区域，清晰标注了 ①端口放通 → ②配置OpenClaw → ③访问WebUI面板 三个初始化步骤，我们将在下一步按顺序完成它们。</div>
+    </div>
+
+    <div class="checklist-section">
+      <div class="checklist-label">✅ 本步骤操作清单</div>
+      <div class="checklist-item" onclick="toggleCheck(this)" data-id="c1">
+        <div class="check-box"><span class="check-icon">✓</span></div>
+        <div class="checklist-text">打开 aliyun.com，点击右上角【控制台】</div>
+      </div>
+      <div class="checklist-item" onclick="toggleCheck(this)" data-id="c2">
+        <div class="check-box"><span class="check-icon">✓</span></div>
+        <div class="checklist-text">在控制台找到【轻量应用服务器】，进入实例列表</div>
+      </div>
+      <div class="checklist-item" onclick="toggleCheck(this)" data-id="c3">
+        <div class="check-box"><span class="check-icon">✓</span></div>
+        <div class="checklist-text">找到 OpenClaw 实例，点击橙色【管理 OpenClaw】按钮</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== STEP 2 ===== -->
+  <section class="section" id="step2">
+    <div class="step-header">
+      <div class="step-badge" style="background:linear-gradient(135deg,#6366f1,#8b5cf6);">2</div>
+      <div>
+        <div class="step-title">初始化 OpenClaw 服务</div>
+        <div class="step-subtitle">完成端口放通与服务初始化，让小龙虾"心跳"起来 · 预计 5 分钟</div>
+      </div>
+    </div>
+
+    <p class="prose">在 OpenClaw 配置页面，首先需要完成<strong>端口放通</strong>，让服务可以正常对外通信。</p>
+
+    <div class="choice-grid">
+      <div class="choice-card" onclick="this.classList.toggle('selected')">
+        <span class="choice-tag tag-green">✅ 推荐 已订阅 Coding Plan</span>
+        <div style="font-size:14px;font-weight:600;color:#f1f5f9;margin-bottom:6px;">如果您已经订阅了阿里云百炼 Coding Plan 并创建了 API Key</div>
+        <div style="font-size:12px;color:#64748b;line-height:1.6;">只需将 Key 直接粘贴进来即可，操作最简单。</div>
+      </div>
+      <div class="choice-card" onclick="this.classList.toggle('selected')">
+        <span class="choice-tag tag-blue">💡 按需付费 按 Token 用量计费</span>
+        <div style="font-size:14px;font-weight:600;color:#f1f5f9;margin-bottom:6px;">如果还没有订阅</div>
+        <div style="font-size:12px;color:#64748b;line-height:1.6;">可以点击"创建按 Token 用量计费的百炼 API Key"。就像打电话一样，在不超过一定额度内完全免费，超过后才会按使用量轻量计费。</div>
+      </div>
+    </div>
+
+    <div class="img-card">
+      <img src="images/图四_获取网站地址弹窗.png" alt="图4 获取网站地址弹窗" onclick="openLightbox(this.src)" />
+      <div class="img-caption">图 4 &nbsp;获取网站地址弹窗</div>
+    </div>
+
+    <div class="img-card">
+      <img src="images/图五_OpenClaw底层对话界面.webp" alt="图5 OpenClaw底层对话界面" onclick="openLightbox(this.src)" />
+      <div class="img-caption">图 5 &nbsp;OpenClaw 底层对话界面，发送消息确认 HEARTBEAT_OK</div>
+    </div>
+
+    <div class="alert alert-success">
+      <div class="alert-label">✅ 成功标志</div>
+      <div class="alert-body">看到 <strong>HEARTBEAT_OK</strong> 就代表底层已经通了！小龙虾的"心脏"已经开始跳动，接下来我们为它配置大脑和灵魂。</div>
+    </div>
+
+    <div class="checklist-section">
+      <div class="checklist-label">✅ 本步骤操作清单</div>
+      <div class="checklist-item" onclick="toggleCheck(this)" data-id="c4">
+        <div class="check-box"><span class="check-icon">✓</span></div>
+        <div class="checklist-text">点击【一键放通】完成端口开放</div>
+      </div>
+      <div class="checklist-item" onclick="toggleCheck(this)" data-id="c5">
+        <div class="check-box"><span class="check-icon">✓</span></div>
+        <div class="checklist-text">点击【初始化】，粘贴百炼 API Key（Coding Plan 或按量计费）</div>
+      </div>
+      <div class="checklist-item" onclick="toggleCheck(this)" data-id="c6">
+        <div class="check-box"><span class="check-icon">✓</span></div>
+        <div class="checklist-text">点击【获取地址】，进入 WebUI 面板</div>
+      </div>
+      <div class="checklist-item" onclick="toggleCheck(this)" data-id="c7">
+        <div class="check-box"><span class="check-icon">✓</span></div>
+        <div class="checklist-text">在对话框发送消息，确认收到 HEARTBEAT_OK 回复</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== STEP 3 ===== -->
+  <section class="section" id="step3">
+    <div class="step-header">
+      <div class="step-badge" style="background:linear-gradient(135deg,#10b981,#059669);">3</div>
+      <div>
+        <div class="step-title">配置模型与个性化定义</div>
+        <div class="step-subtitle">为小龙虾选择大脑，并赋予它独特的灵魂 · 预计 5 分钟</div>
+      </div>
+    </div>
+
+    <p class="prose">回到 OpenClaw 配置页面，在<strong>模型配置</strong>区域，点击右侧的下拉框，选择您希望小龙虾使用的大模型。所有可选模型均已包含在百炼 Coding Plan 月度套餐内，可以自由选择使用，无需额外付费。</p>
+
+    <div class="img-card">
+      <img src="images/图六_模型配置下拉列表.png" alt="图6 模型配置下拉列表" onclick="openLightbox(this.src)" />
+      <div class="img-caption">图 6 &nbsp;Coding Plan 套餐内所有可选大模型</div>
+    </div>
+
+    <div class="models-box">
+      <div class="models-box-title">🤖 Coding Plan 套餐包含的主要模型</div>
+      <div class="model-tags">
+        <span class="model-tag"><span class="dot"></span>qwen3.5-plus</span>
+        <span class="model-tag"><span class="dot"></span>qwen3-coder-next</span>
+        <span class="model-tag"><span class="dot"></span>qwen3-coder-plus</span>
+        <span class="model-tag"><span class="dot"></span>qwen3-max</span>
+        <span class="model-tag"><span class="dot"></span>MiniMax-M2.5</span>
+        <span class="model-tag"><span class="dot"></span>glm-5</span>
+        <span class="model-tag"><span class="dot"></span>glm-4.7</span>
+        <span class="model-tag"><span class="dot"></span>kimi-k2.5</span>
+      </div>
+    </div>
+
+    <div class="alert alert-tip">
+      <div class="alert-label">💡 推荐选择</div>
+      <div class="alert-body">对于日常办公场景，推荐选择 <strong>qwen3.5-plus</strong>，综合性能强、响应速度快，非常适合企业内部 AI 助手使用。</div>
+    </div>
+
+    <div class="section-divider"></div>
+
+    <p class="prose">接下来是最有趣的部分——<strong>个性化配置</strong>！在页面底部的个性化配置区域，您可以依次点击编辑，分别设置三项内容：</p>
+
+    <div class="img-card">
+      <img src="images/图十六_个性化配置区域.png" alt="图7 个性化配置区域" onclick="openLightbox(this.src)" />
+      <div class="img-caption">图 7 &nbsp;个性化配置区域（性格定义 / 身份定义 / 工作方式定义）</div>
+    </div>
+
+    <div class="personality-grid">
+      <div class="personality-card">
+        <div class="personality-icon">😄</div>
+        <div>
+          <div class="personality-title">性格定义</div>
+          <div class="personality-desc">设定小龙虾的性格特点，比如"热情开朗、专业严谨、幽默风趣"，决定它的回答风格和语气。</div>
+        </div>
+      </div>
+      <div class="personality-card">
+        <div class="personality-icon">🎭</div>
+        <div>
+          <div class="personality-title">身份定义</div>
+          <div class="personality-desc">设定小龙虾的角色身份，比如"XX公司的专属智能助手小龙"，让它在对话中有明确的自我认知。</div>
+        </div>
+      </div>
+      <div class="personality-card">
+        <div class="personality-icon">📋</div>
+        <div>
+          <div class="personality-title">工作方式定义</div>
+          <div class="personality-desc">设定小龙虾的办事准则，比如"先理解需求，再分步骤执行，遇到不确定的事项主动询问"。</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="alert alert-warn">
+      <div class="alert-label">✨ 创意提示</div>
+      <div class="alert-body">各位可以打开思维，激发创意，塑造出极具个性的小龙虾！如果缺乏灵感，也可以直接借助 AI 来辅助生成这些定义文案，效果往往出人意料地好。</div>
+    </div>
+
+    <div class="checklist-section">
+      <div class="checklist-label">✅ 本步骤操作清单</div>
+      <div class="checklist-item" onclick="toggleCheck(this)" data-id="c8">
+        <div class="check-box"><span class="check-icon">✓</span></div>
+        <div class="checklist-text">在模型配置区域选择合适的大模型（推荐 qwen3.5-plus）</div>
+      </div>
+      <div class="checklist-item" onclick="toggleCheck(this)" data-id="c9">
+        <div class="check-box"><span class="check-icon">✓</span></div>
+        <div class="checklist-text">编辑【性格定义】，设定小龙虾的性格特点</div>
+      </div>
+      <div class="checklist-item" onclick="toggleCheck(this)" data-id="c10">
+        <div class="check-box"><span class="check-icon">✓</span></div>
+        <div class="checklist-text">编辑【身份定义】，设定小龙虾的角色身份</div>
+      </div>
+      <div class="checklist-item" onclick="toggleCheck(this)" data-id="c11">
+        <div class="check-box"><span class="check-icon">✓</span></div>
+        <div class="checklist-text">编辑【工作方式定义】，设定小龙虾的办事准则</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== STEP 4 ===== -->
+  <section class="section" id="step4">
+    <div class="step-header">
+      <div class="step-badge" style="background:linear-gradient(135deg,#0ea5e9,#0284c7);">4</div>
+      <div>
+        <div class="step-title">创建并接入钉钉机器人</div>
+        <div class="step-subtitle">为小龙虾打造"躯体"，让它在钉钉群中与您交流 · 预计 15 分钟</div>
+      </div>
+    </div>
+
+    <p class="prose">在 OpenClaw 配置页面的<strong>通道配置</strong>区域，可以看到支持钉钉、飞书、企业微信、QQ 等多个平台。本章以钉钉为例，点击钉钉旁边的<strong>前往开放平台</strong>链接。</p>
+
+    <div class="img-card">
+      <img src="images/图七_通道配置钉钉前往开放平台.webp" alt="图8 通道配置" onclick="openLightbox(this.src)" />
+      <div class="img-caption">图 8 &nbsp;通道配置区域，点击钉钉旁的【前往开放平台】</div>
+    </div>
+
+    <div class="alert alert-warn">
+      <div class="alert-label">⚠️ 前置步骤</div>
+      <div class="alert-body">在进入钉钉开发者平台之前，我们需要先在钉钉中建立一个独立的"企业"。这个独立的生产环境可以完全保证数据信息的安全，是非常重要的前置步骤！</div>
+    </div>
+
+    <div class="sub-step">
+      <div class="sub-step-num" style="background:#0ea5e9;">7.1</div>
+      <div class="sub-step-content">
+        <div class="sub-step-title">创建钉钉企业团队</div>
+        <div class="sub-step-text">打开钉钉客户端，点击左上角自己的头像，在弹出菜单中选择【创建/加入新的企业团队】，按引导完成企业创建。</div>
+      </div>
+    </div>
+
+    <div class="img-card">
+      <img src="images/图八_钉钉创建企业团队入口.png" alt="图9 钉钉创建企业团队入口" onclick="openLightbox(this.src)" />
+      <div class="img-caption">图 9 &nbsp;钉钉头像菜单，选择"创建/加入新的企业团队"</div>
+    </div>
+
+    <div class="sub-step">
+      <div class="sub-step-num" style="background:#0ea5e9;">7.2</div>
+      <div class="sub-step-content">
+        <div class="sub-step-title">创建企业群聊（切换组织！）</div>
+        <div class="sub-step-text">完成企业创建后，在钉钉右上角"+"号内点击发起群聊。</div>
+      </div>
+    </div>
+
+    <div class="alert alert-danger">
+      <div class="alert-label">🚨 非常重要！</div>
+      <div class="alert-body">创建群聊时，<strong>必须在群聊信息中切换组织</strong>，切换到刚才新建的企业。这一步非常关键，<strong>否则后续将无法添加小龙虾机器人！</strong></div>
+    </div>
+
+    <div class="img-card">
+      <img src="images/图九_钉钉开发者平台应用开发.png" alt="图10 钉钉开发者平台" onclick="openLightbox(this.src)" />
+      <div class="img-caption">图 10 &nbsp;钉钉开发者平台，点击【应用开发】模块</div>
+    </div>
+
+    <p class="prose">进入钉钉开发者平台后，点击<strong>应用开发</strong>模块，再点击<strong>创建应用</strong>，按表单要求填写应用基本信息（带 * 号为必填）：应用名称、应用描述，以及上传应用图标。</p>
+
+    <div class="img-card">
+      <img src="images/图十_钉钉创建应用表单.png" alt="图11 钉钉创建应用表单" onclick="openLightbox(this.src)" />
+      <div class="img-caption">图 11 &nbsp;创建应用表单，填写应用名称、描述和图标</div>
+    </div>
+
+    <p class="prose">创建完成后，进入应用管理页面。接下来需要完成<strong>三个关键操作</strong>：</p>
+
+    <div class="img-card">
+      <img src="images/图十一_添加应用能力页面三步骤标注.webp" alt="图12 三步骤标注" onclick="openLightbox(this.src)" />
+      <div class="img-caption">图 12 &nbsp;应用管理页面，标注了三个关键操作步骤</div>
+    </div>
+
+    <div class="sub-step">
+      <div class="sub-step-num" style="background:#0ea5e9;">9.1</div>
+      <div class="sub-step-content">
+        <div class="sub-step-title">配置钉钉 AI 助理信息（机器人配置）</div>
+        <div class="sub-step-text">在"添加应用能力"页面，点击机器人卡片右侧的【配置】按钮，进入机器人配置页面，依次填写机器人名称、图标、简介、描述等信息。</div>
+      </div>
+    </div>
+
+    <div class="img-card">
+      <img src="images/图十二_机器人配置Stream模式.webp" alt="图13 Stream模式" onclick="openLightbox(this.src)" />
+      <div class="img-caption">图 13 &nbsp;机器人配置页面，消息接收模式选择 Stream 模式</div>
+    </div>
+
+    <div class="alert alert-danger">
+      <div class="alert-label">🚨 最重要的一项！</div>
+      <div class="alert-body">在页面底部的"消息接收模式"中，<strong>必须选择 Stream 模式</strong>！这是小龙虾能够正常工作的关键设置，千万不要遗漏！</div>
+    </div>
+
+    <div class="sub-step">
+      <div class="sub-step-num" style="background:#0ea5e9;">9.2</div>
+      <div class="sub-step-content">
+        <div class="sub-step-title">配置阿里云服务器 ID（打通凭证）</div>
+        <div class="sub-step-text">在钉钉开发者平台的凭证与基础信息中，复制 Client ID 与 Client Secret，将这两个值填入阿里云 OpenClaw 面板的钉钉通道配置中，保持完全一致，然后点击右侧蓝色的【应用】按钮保存。</div>
+      </div>
+    </div>
+
+    <div class="img-card">
+      <img src="images/图十三_钉钉凭证ClientID和ClientSecret.png" alt="图14 钉钉凭证" onclick="openLightbox(this.src)" />
+      <div class="img-caption">图 14 &nbsp;钉钉开发者平台，复制 Client ID 和 Client Secret</div>
+    </div>
+
+    <div class="img-card">
+      <img src="images/图十四_阿里云通道配置填入钉钉凭证.png" alt="图15 阿里云通道配置" onclick="openLightbox(this.src)" />
+      <div class="img-caption">图 15 &nbsp;将 Client ID / Secret 填入阿里云 OpenClaw 通道配置</div>
+    </div>
+
+    <div class="sub-step">
+      <div class="sub-step-num" style="background:#0ea5e9;">9.3</div>
+      <div class="sub-step-content">
+        <div class="sub-step-title">发布新版本（应用可用范围：全部员工）</div>
+        <div class="sub-step-text">在钉钉开发者平台的版本管理与发布中，一定要发布新版本，否则无法在群聊里搜索到小龙虾机器人。点击创建新版本，填入版本信息，最关键的是应用可用范围一定要改为：<strong>全部员工</strong>。</div>
+      </div>
+    </div>
+
+    <div class="img-card">
+      <img src="images/图十五_版本管理发布页面.webp" alt="图16 版本管理发布" onclick="openLightbox(this.src)" />
+      <div class="img-caption">图 16 &nbsp;版本管理发布页面，可用范围选"全部员工"</div>
+    </div>
+
+    <div class="checklist-section">
+      <div class="checklist-label">✅ 本步骤操作清单</div>
+      <div class="checklist-item" onclick="toggleCheck(this)" data-id="c12">
+        <div class="check-box"><span class="check-icon">✓</span></div>
+        <div class="checklist-text">在 OpenClaw 通道配置中点击【前往钉钉开放平台】</div>
+      </div>
+      <div class="checklist-item" onclick="toggleCheck(this)" data-id="c13">
+        <div class="check-box"><span class="check-icon">✓</span></div>
+        <div class="checklist-text">在钉钉客户端创建新企业团队</div>
+      </div>
+      <div class="checklist-item" onclick="toggleCheck(this)" data-id="c14">
+        <div class="check-box"><span class="check-icon">✓</span></div>
+        <div class="checklist-text">创建企业群聊，并切换组织到新企业（！）</div>
+      </div>
+      <div class="checklist-item" onclick="toggleCheck(this)" data-id="c15">
+        <div class="check-box"><span class="check-icon">✓</span></div>
+        <div class="checklist-text">在钉钉开发者平台创建应用，填写基本信息</div>
+      </div>
+      <div class="checklist-item" onclick="toggleCheck(this)" data-id="c16">
+        <div class="check-box"><span class="check-icon">✓</span></div>
+        <div class="checklist-text">配置机器人，消息接收模式选择 Stream 模式（！）</div>
+      </div>
+      <div class="checklist-item" onclick="toggleCheck(this)" data-id="c17">
+        <div class="check-box"><span class="check-icon">✓</span></div>
+        <div class="checklist-text">将 Client ID / Secret 填入阿里云 OpenClaw 通道配置并保存</div>
+      </div>
+      <div class="checklist-item" onclick="toggleCheck(this)" data-id="c18">
+        <div class="check-box"><span class="check-icon">✓</span></div>
+        <div class="checklist-text">在版本管理中发布新版本，可用范围设为"全部员工"（！）</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== DONE ===== -->
+  <section class="completion" id="done">
+    <span class="confetti-text">🎉</span>
+    <h2 class="completion-title">大功告成！</h2>
+    <p class="completion-desc">现在只需在刚才新建的钉钉群中，点击右上方的三个点，往下滑动找到<strong style="color:#f1f5f9;">机器人管理</strong>，点击添加机器人，找到您新建的小龙虾机器人并将其加入群聊。</p>
+
+    <div class="img-card" style="max-width:400px;margin:0 auto 24px;">
+      <img src="images/图十七_钉钉群机器人管理添加机器人.png" alt="图17 添加机器人" onclick="openLightbox(this.src)" />
+      <div class="img-caption">图 17 &nbsp;在群聊机器人管理中添加小龙虾机器人</div>
+    </div>
+
+    <div class="completion-cta">
+      <div class="completion-cta-title">🦞 @ 你的小龙虾，开始"养虾"之旅！</div>
+      <p class="completion-cta-text">大胆地在群里 <strong style="color:#f1f5f9;">@ 你的钉钉 AI 助理——小龙虾机器人</strong>，尽情分配给它任务吧！如果它回复了您，说明您已经成功认领了一只"小龙虾"。</p>
+      <p class="completion-cta-text" style="margin-top:12px;">所谓<strong style="color:#ff6b35;">"养龙虾"</strong>，就是在不断的与它对话中，塑造它，培养它，直到它能完美胜任我们所要求的工作事务。</p>
+    </div>
+
+    <div class="chart-card" style="text-align:left;">
+      <div class="chart-title">📊 配置流程耗时分布</div>
+      <canvas id="pieChart" height="200"></canvas>
+    </div>
+  </section>
+
+  <!-- ===== FAQ ===== -->
+  <section class="section" id="faq">
+    <div class="step-header">
+      <div class="step-badge" style="background:linear-gradient(135deg,#64748b,#475569);">❓</div>
+      <div>
+        <div class="step-title">常见问题解答</div>
+        <div class="step-subtitle">遇到问题别慌，这里有答案</div>
+      </div>
+    </div>
+
+    <div class="faq-item" onclick="toggleFaq(this)">
+      <div class="faq-question"><span class="faq-question-text">初始化时找不到 API Key 在哪里创建？</span><span class="faq-arrow">▼</span></div>
+      <div class="faq-answer"><div class="faq-answer-inner">进入阿里云百炼平台（bailian.aliyun.com），登录后在左侧菜单找到"API Key 管理"，点击"创建 API Key"即可。如果您已订阅 Coding Plan，创建时选择对应的 Coding Plan 套餐即可获得专属 Key。</div></div>
+    </div>
+    <div class="faq-item" onclick="toggleFaq(this)">
+      <div class="faq-question"><span class="faq-question-text">点击"一键放通"后没有反应，怎么办？</span><span class="faq-arrow">▼</span></div>
+      <div class="faq-answer"><div class="faq-answer-inner">请检查您的浏览器是否拦截了弹窗，允许弹窗后重试。如果仍然无效，可以尝试刷新页面后再次点击，或者手动在阿里云控制台的防火墙设置中开放相关端口（8080、3000 等）。</div></div>
+    </div>
+    <div class="faq-item" onclick="toggleFaq(this)">
+      <div class="faq-question"><span class="faq-question-text">Coding Plan 的 API Key 和普通百炼 API Key 有什么区别？</span><span class="faq-arrow">▼</span></div>
+      <div class="faq-answer"><div class="faq-answer-inner">Coding Plan 是月度订阅套餐，订阅后可以在套餐额度内无限制调用包含的所有模型，适合高频使用场景。普通按量计费的 API Key 则是按每次调用的 Token 数量计费，适合低频或测试场景。对于企业日常使用，推荐 Coding Plan。</div></div>
+    </div>
+    <div class="faq-item" onclick="toggleFaq(this)">
+      <div class="faq-question"><span class="faq-question-text">在钉钉群里搜索不到我创建的机器人？</span><span class="faq-arrow">▼</span></div>
+      <div class="faq-answer"><div class="faq-answer-inner">最常见的原因有两个：① 忘记在版本管理中发布新版本；② 群聊没有切换到新建的企业组织。请检查这两点，确保版本已发布且可用范围设为"全部员工"，同时确认群聊所属的组织是您新建的企业。</div></div>
+    </div>
+    <div class="faq-item" onclick="toggleFaq(this)">
+      <div class="faq-question"><span class="faq-question-text">Client ID 和 Client Secret 填错了怎么办？</span><span class="faq-arrow">▼</span></div>
+      <div class="faq-answer"><div class="faq-answer-inner">直接回到阿里云 OpenClaw 配置页面的通道配置区域，重新填写正确的 Client ID 和 Client Secret，然后点击【应用】按钮保存即可。修改后无需重启服务，立即生效。</div></div>
+    </div>
+    <div class="faq-item" onclick="toggleFaq(this)">
+      <div class="faq-question"><span class="faq-question-text">如何更换小龙虾使用的大模型？</span><span class="faq-arrow">▼</span></div>
+      <div class="faq-answer"><div class="faq-answer-inner">随时可以在 OpenClaw 配置页面的模型配置区域，点击下拉框重新选择模型，然后点击【应用】保存即可。更换模型后立即生效，不影响已有的对话历史。</div></div>
+    </div>
+    <div class="faq-item" onclick="toggleFaq(this)">
+      <div class="faq-question"><span class="faq-question-text">个性化配置写什么内容比较好？</span><span class="faq-arrow">▼</span></div>
+      <div class="faq-answer"><div class="faq-answer-inner">可以参考以下模板：性格定义——"你是一个专业、高效、友善的 AI 助手，回答简洁清晰，遇到不确定的问题会主动说明"；身份定义——"你是[公司名]的专属智能助手[名字]，负责协助团队处理日常工作事务"；工作方式定义——"接到任务后先确认需求，再分步骤执行，完成后主动汇报结果"。</div></div>
+    </div>
+    <div class="faq-item" onclick="toggleFaq(this)">
+      <div class="faq-question"><span class="faq-question-text">如何关闭 OpenClaw 的公网访问？</span><span class="faq-arrow">▼</span></div>
+      <div class="faq-answer"><div class="faq-answer-inner">在阿里云轻量应用服务器控制台，进入防火墙设置，删除或禁用对应的端口规则即可关闭公网访问。注意关闭后钉钉机器人仍可正常使用（通过 Stream 模式连接），只是无法通过浏览器直接访问 WebUI 面板。</div></div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <div class="footer-lobster">🦞</div>
+    <div class="footer-title">恭喜您成功领养了第一只小龙虾！</div>
+    <div class="footer-sub">OpenClaw × 阿里云 × 百炼 Coding Plan × 钉钉生态</div>
+    <div class="footer-org">浙江工商大学 信电人工智能学院 · OpenClaw 项目组</div>
+    <div class="footer-links">
+      <a class="footer-link" href="https://help.aliyun.com/zh/simple-application-server/use-cases/quickly-deploy-and-use-openclaw" target="_blank">阿里云 OpenClaw 部署文档 →</a>
+      <a class="footer-link" href="https://help.aliyun.com/zh/simple-application-server/use-cases/openclaw-integrated-dingtalk" target="_blank">OpenClaw 集成钉钉 →</a>
+      <a class="footer-link" href="https://bailian.aliyun.com/" target="_blank">百炼 Coding Plan →</a>
+    </div>
+  </footer>
+
+</div><!-- end mainContent -->
+
+<!-- Bottom Navigation -->
+<nav class="bottom-nav">
+  <button class="nav-item active" data-section="overview" onclick="navTo('overview', this)">
+    <span class="nav-icon">🗺</span>
+    <span class="nav-label">总览</span>
+    <span class="nav-dot"></span>
+  </button>
+  <button class="nav-item" data-section="step1" onclick="navTo('step1', this)" id="nav-step1">
+    <span class="nav-icon">🖥️</span>
+    <span class="nav-label">步骤1</span>
+    <span class="nav-dot"></span>
+  </button>
+  <button class="nav-item" data-section="step2" onclick="navTo('step2', this)" id="nav-step2">
+    <span class="nav-icon">⚡</span>
+    <span class="nav-label">步骤2</span>
+    <span class="nav-dot"></span>
+  </button>
+  <button class="nav-item" data-section="step3" onclick="navTo('step3', this)" id="nav-step3">
+    <span class="nav-icon">🧠</span>
+    <span class="nav-label">步骤3</span>
+    <span class="nav-dot"></span>
+  </button>
+  <button class="nav-item" data-section="step4" onclick="navTo('step4', this)" id="nav-step4">
+    <span class="nav-icon">📱</span>
+    <span class="nav-label">步骤4</span>
+    <span class="nav-dot"></span>
+  </button>
+  <button class="nav-item" data-section="done" onclick="navTo('done', this)">
+    <span class="nav-icon">🎉</span>
+    <span class="nav-label">完成</span>
+    <span class="nav-dot"></span>
+  </button>
+  <button class="nav-item" data-section="faq" onclick="navTo('faq', this)">
+    <span class="nav-icon">❓</span>
+    <span class="nav-label">FAQ</span>
+    <span class="nav-dot"></span>
+  </button>
+</nav>
+
+<script>
+  // ===== CHECKLIST =====
+  const TOTAL_CHECKS = 18;
+
+  function toggleCheck(el) {
+    el.classList.toggle('checked');
+    updateProgress();
+    saveProgress();
+  }
+
+  function updateProgress() {
+    const checkedCount = document.querySelectorAll('.checklist-item.checked').length;
+    const pct = Math.round((checkedCount / TOTAL_CHECKS) * 100);
+    document.getElementById('progressText').textContent = checkedCount + ' / ' + TOTAL_CHECKS + ' 项已完成';
+    document.getElementById('overallProgressFill').style.width = pct + '%';
+    document.getElementById('progressBadge').textContent = checkedCount + ' / ' + TOTAL_CHECKS;
+
+    // Step completion
+    const step1Done = ['c1','c2','c3'].every(id => isChecked(id));
+    const step2Done = ['c4','c5','c6','c7'].every(id => isChecked(id));
+    const step3Done = ['c8','c9','c10','c11'].every(id => isChecked(id));
+    const step4Done = ['c12','c13','c14','c15','c16','c17','c18'].every(id => isChecked(id));
+
+    setNavCompleted('nav-step1', step1Done);
+    setNavCompleted('nav-step2', step2Done);
+    setNavCompleted('nav-step3', step3Done);
+    setNavCompleted('nav-step4', step4Done);
+  }
+
+  function isChecked(id) {
+    const el = document.querySelector('[data-id="' + id + '"]');
+    return el && el.classList.contains('checked');
+  }
+
+  function setNavCompleted(navId, done) {
+    const el = document.getElementById(navId);
+    if (!el) return;
+    if (done) {
+      el.classList.add('completed');
+      el.querySelector('.nav-icon').textContent = '✅';
+    }
+  }
+
+  function saveProgress() {
+    const state = {};
+    document.querySelectorAll('.checklist-item').forEach(el => {
+      state[el.dataset.id] = el.classList.contains('checked');
+    });
+    try { localStorage.setItem('openclaw_h5_progress', JSON.stringify(state)); } catch(e) {}
+  }
+
+  function loadProgress() {
+    try {
+      const state = JSON.parse(localStorage.getItem('openclaw_h5_progress') || '{}');
+      Object.keys(state).forEach(id => {
+        if (state[id]) {
+          const el = document.querySelector('[data-id="' + id + '"]');
+          if (el) el.classList.add('checked');
+        }
+      });
+      updateProgress();
+    } catch(e) {}
+  }
+
+  // ===== LIGHTBOX =====
+  function openLightbox(src) {
+    document.getElementById('lightboxImg').src = src;
+    document.getElementById('lightbox').classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeLightbox() {
+    document.getElementById('lightbox').classList.remove('open');
+    document.body.style.overflow = '';
+  }
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLightbox(); });
+
+  // ===== FAQ =====
+  function toggleFaq(el) {
+    const wasOpen = el.classList.contains('open');
+    document.querySelectorAll('.faq-item').forEach(f => f.classList.remove('open'));
+    if (!wasOpen) el.classList.add('open');
+  }
+
+  // ===== BOTTOM NAV =====
+  function navTo(sectionId, btn) {
+    const el = document.getElementById(sectionId);
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }
+
+  // ===== SCROLL TRACKING =====
+  const sections = ['overview','step1','step2','step3','step4','done','faq'];
+  const sectionLabels = {
+    overview: '总览', step1: '步骤 1 · 进入服务器',
+    step2: '步骤 2 · 初始化服务', step3: '步骤 3 · 模型与个性化',
+    step4: '步骤 4 · 接入钉钉', done: '大功告成', faq: '常见问题'
+  };
+
+  window.addEventListener('scroll', () => {
+    // Top progress
+    const scrollTop = window.scrollY;
+    const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+    const pct = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
+    document.getElementById('progressFill').style.width = pct + '%';
+
+    // Active section
+    let current = 'overview';
+    sections.forEach(id => {
+      const el = document.getElementById(id);
+      if (el && el.getBoundingClientRect().top <= 80) current = id;
+    });
+    document.getElementById('currentStepLabel').textContent = sectionLabels[current] || '总览';
+
+    // Bottom nav active
+    document.querySelectorAll('.nav-item').forEach(item => {
+      const isActive = item.dataset.section === current;
+      if (!item.classList.contains('completed')) {
+        item.classList.toggle('active', isActive);
+      } else {
+        item.classList.toggle('active', isActive);
+      }
+    });
+  }, { passive: true });
+
+  // ===== CHARTS =====
+  window.addEventListener('DOMContentLoaded', () => {
+    loadProgress();
+
+    // Time chart
+    const timeCtx = document.getElementById('timeChart');
+    if (timeCtx) {
+      new Chart(timeCtx, {
+        type: 'bar',
+        data: {
+          labels: ['进入服务器', '初始化服务', '模型+个性化', '钉钉企业+机器人配置', '群内添加+测试'],
+          datasets: [{
+            label: '预计耗时（分钟）',
+            data: [3, 5, 5, 12, 3],
+            backgroundColor: ['#ff6b35','#6366f1','#10b981','#0ea5e9','#f59e0b'],
+            borderRadius: 6, borderSkipped: false,
+          }]
+        },
+        options: {
+          responsive: true,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { ticks: { color: '#64748b', font: { size: 10 } }, grid: { color: '#1e2235' } },
+            y: { ticks: { color: '#64748b', font: { size: 10 } }, grid: { color: '#1e2235' }, title: { display: true, text: '分钟', color: '#64748b', font: { size: 10 } } }
+          }
+        }
+      });
+    }
+
+    // Pie chart
+    const pieCtx = document.getElementById('pieChart');
+    if (pieCtx) {
+      new Chart(pieCtx, {
+        type: 'doughnut',
+        data: {
+          labels: ['进入服务器 (3min)', '初始化服务 (5min)', '模型与个性化 (5min)', '接入钉钉 (15min)', '测试上线 (2min)'],
+          datasets: [{
+            data: [3, 5, 5, 15, 2],
+            backgroundColor: ['#ff6b35','#6366f1','#10b981','#0ea5e9','#f59e0b'],
+            borderColor: '#0f1117', borderWidth: 3,
+          }]
+        },
+        options: {
+          responsive: true,
+          plugins: {
+            legend: {
+              position: 'bottom',
+              labels: { color: '#94a3b8', font: { size: 11 }, padding: 12, boxWidth: 12 }
+            }
+          }
+        }
+      });
+    }
+  });
+</script>
+</body>
+</html>
